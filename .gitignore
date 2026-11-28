@@ -1,0 +1,41 @@
+# Use nudge_plugin as the standalone GitHub repository root.
+# Track only the distributable plugin and essential documentation.
+/*
+!/.gitignore
+!/README.md
+!/SECURITY.md
+!/kriyo-ai/
+!/docs/
+
+/docs/*
+!/docs/API.md
+!/docs/openapi.json
+!/docs/examples/
+/docs/examples/*
+!/docs/examples/post.json
+
+# Releases and local development artifacts are not repository resources.
+**/dist/
+**/.runtime/
+**/.tools/
+**/node_modules/
+**/vendor/
+**/scripts/
+**/tests/
+**/test-results/
+**/playwright-report/
+**/qa/
+**/__pycache__/
+*.pyc
+*.log
+*.zip
+*.sql
+*.sqlite*
+*.pem
+*.key
+**/.env
+**/.env.*
+**/.DS_Store
+**/Thumbs.db
+**/.idea/
+**/.vscode/

@@ -1,0 +1,4205 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kriyo AI site connection",
+    "version": "1.0.0",
+    "description": "Phase 1 WordPress gateway. No existing Nudge connection. HTTPS only. All writes require two headers and allow-publishing ON. No delete, remote URL import, authors, arbitrary metadata, permission changes, orders, customers or payment routes. Inventory fields additionally require inventory:write scope plus the separate administrator inventory switch. Unknown fields and query parameters are rejected. String limits are UTF-8 bytes; schema maxLength is an upper bound. Site-local receipts use a MySQL advisory lock and unique durable keys; 10000 receipt hard limit with no eviction. Never auto-retry a new key after uncertainty."
+  },
+  "servers": [
+    {
+      "url": "https://example.com/wp-json/kriyo-ai/v1",
+      "description": "Replace with the site\u2019s HTTPS REST base URL; example only."
+    }
+  ],
+  "security": [
+    {
+      "connectionKey": []
+    }
+  ],
+  "paths": {
+    "/site": {
+      "get": {
+        "operationId": "get_site",
+        "summary": "GET /site",
+        "description": " Required scope: discover. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Site"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "discover"
+      }
+    },
+    "/types": {
+      "get": {
+        "operationId": "get_types",
+        "summary": "GET /types",
+        "description": " Required scope: discover. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentTypePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "discover"
+      }
+    },
+    "/types/{type}/taxonomies": {
+      "get": {
+        "operationId": "get_types_type_taxonomies",
+        "summary": "GET /types/{type}/taxonomies",
+        "description": " Required scope: discover. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "discover"
+      }
+    },
+    "/types/{type}/taxonomies/{taxonomy}/terms": {
+      "get": {
+        "operationId": "get_types_type_taxonomies_taxonomy_terms",
+        "summary": "GET /types/{type}/taxonomies/{taxonomy}/terms",
+        "description": " Required scope: discover. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/taxonomy"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "discover"
+      }
+    },
+    "/content/{type}": {
+      "get": {
+        "operationId": "get_content_type",
+        "summary": "GET /content/{type}",
+        "description": " Required scope: content:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "content:read"
+      },
+      "post": {
+        "operationId": "post_content_type",
+        "summary": "POST /content/{type}",
+        "description": " Required scope: content:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "content:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/{type}/{id}": {
+      "get": {
+        "operationId": "get_content_type_id",
+        "summary": "GET /content/{type}/{id}",
+        "description": " Required scope: content:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Content"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "content:read"
+      },
+      "patch": {
+        "operationId": "patch_content_type_id",
+        "summary": "PATCH /content/{type}/{id}",
+        "description": " Required scope: content:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "content:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/{type}/{id}/publish": {
+      "post": {
+        "operationId": "post_content_type_id_publish",
+        "summary": "POST /content/{type}/{id}/publish",
+        "description": " Required scope: content:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/type"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "content:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media": {
+      "post": {
+        "operationId": "post_media",
+        "summary": "POST /media",
+        "description": " Required scope: media:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "media:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Upload"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/schema": {
+      "get": {
+        "operationId": "get_products_schema",
+        "summary": "GET /products/schema",
+        "description": "WooCommerce must be active and enabled; publishing account must be able to edit products. Required scope: discover. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "discover"
+      }
+    },
+    "/products/taxonomies": {
+      "get": {
+        "operationId": "get_products_taxonomies",
+        "summary": "GET /products/taxonomies",
+        "description": " Required scope: products:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:read"
+      }
+    },
+    "/products/taxonomies/{taxonomy}/terms": {
+      "get": {
+        "operationId": "get_products_taxonomies_taxonomy_terms",
+        "summary": "GET /products/taxonomies/{taxonomy}/terms",
+        "description": " Required scope: products:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/taxonomy"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:read"
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "get_products",
+        "summary": "GET /products",
+        "description": " Required scope: products:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:read"
+      },
+      "post": {
+        "operationId": "post_products",
+        "summary": "POST /products",
+        "description": " Required scope: products:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "get_products_id",
+        "summary": "GET /products/{id}",
+        "description": " Required scope: products:read. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:read"
+      },
+      "patch": {
+        "operationId": "patch_products_id",
+        "summary": "PATCH /products/{id}",
+        "description": " Required scope: products:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{id}/publish": {
+      "post": {
+        "operationId": "post_products_id_publish",
+        "summary": "POST /products/{id}/publish",
+        "description": " Required scope: products:write. Effective authorization is always intersected with current account capabilities, content types and site switches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/request_key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. A replay returns the original saved response, not a fresh object snapshot.",
+            "headers": {
+              "X-Kriyo-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "schema": {
+                  "const": "true"
+                },
+                "description": "Present on completed receipt replay."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Structured WordPress/Kriyo error. 409 may be stale_configuration, idempotency_conflict or outcome_unknown. Never automatically submit a new key after an ambiguous failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scope": "products:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "connectionKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "kriyo_ followed by 64 lowercase hex characters"
+      }
+    },
+    "parameters": {
+      "page": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 1
+        }
+      },
+      "per_page": {
+        "name": "per_page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "type": {
+        "name": "type",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        }
+      },
+      "taxonomy": {
+        "name": "taxonomy",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        }
+      },
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "revision": {
+        "name": "X-Kriyo-Revision",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Latest configuration_revision from /site. On a stale response, review discovery before explicitly resubmitting."
+      },
+      "request_key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "description": "Unique per logical mutation across this site, including rotation. Persist with the operation. Reuse only for an identical request. Pending/uncertain receipts never expire or re-execute. Capacity 10000; no automatic eviction."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "configuration_revision": {
+                "type": "string"
+              },
+              "object_id": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "Summary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "permalink": {
+            "type": [
+              "string",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "permalink"
+        ]
+      },
+      "ContentCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 524288,
+            "description": "At most 524288 UTF-8 bytes. WordPress safe HTML; shortcodes and HTML comments removed."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "publish"
+            ],
+            "default": "draft"
+          },
+          "taxonomies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxItems": 100
+            }
+          },
+          "featured_image": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Editable image attachment ID, or 0 to remove. Only when type supports thumbnails."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "ContentUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 524288,
+            "description": "At most 524288 UTF-8 bytes. WordPress safe HTML; shortcodes and HTML comments removed."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "publish"
+            ],
+            "default": "draft"
+          },
+          "taxonomies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxItems": 100
+            }
+          },
+          "featured_image": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Editable image attachment ID, or 0 to remove. Only when type supports thumbnails."
+          }
+        }
+      },
+      "Content": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "permalink": {
+            "type": [
+              "string",
+              "boolean"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "taxonomies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "featured_image": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Editable image attachment ID, or 0 to remove. Only when type supports thumbnails."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "permalink",
+          "title",
+          "body",
+          "excerpt",
+          "slug",
+          "featured_image",
+          "taxonomies"
+        ]
+      },
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "Taxonomy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "hierarchical": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "hierarchical"
+        ]
+      },
+      "Term": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "parent"
+        ]
+      },
+      "RegisteredField": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean"
+            ]
+          },
+          "writable": {
+            "const": false
+          },
+          "adapter_required": {
+            "const": true
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "writable",
+          "adapter_required"
+        ]
+      },
+      "ContentType": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "registered_fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegisteredField"
+            }
+          },
+          "can_create": {
+            "type": "boolean"
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Taxonomy"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "fields",
+          "statuses",
+          "registered_fields",
+          "can_create",
+          "taxonomies"
+        ]
+      },
+      "Site": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "1.0"
+          },
+          "plugin_version": {
+            "type": "string"
+          },
+          "configuration_revision": {
+            "type": "string"
+          },
+          "site": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "locale": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "url",
+              "timezone",
+              "locale"
+            ]
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "content",
+                "woocommerce"
+              ]
+            }
+          },
+          "publishing_allowed": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "per_page": {
+                "type": "integer"
+              },
+              "image_bytes": {
+                "type": "integer"
+              },
+              "image_pixels": {
+                "type": "integer"
+              },
+              "body_bytes": {
+                "type": "integer"
+              },
+              "writes_per_minute": {
+                "type": "integer"
+              },
+              "reads_per_minute": {
+                "type": "integer"
+              },
+              "receipt_capacity": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "schema_version",
+          "plugin_version",
+          "configuration_revision",
+          "site",
+          "modules",
+          "publishing_allowed",
+          "scopes",
+          "limits"
+        ]
+      },
+      "Upload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,120}\\.(jpe?g|png|webp)$"
+          },
+          "mime_type": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 6990508,
+            "description": "5 MiB decoded maximum. Maximum dimension 8000 and area 16000000 pixels."
+          }
+        },
+        "required": [
+          "filename",
+          "mime_type",
+          "data"
+        ]
+      },
+      "Media": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "const": "attachment"
+          },
+          "status": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "url",
+          "mime_type"
+        ]
+      },
+      "ProductCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 524288,
+            "description": "At most 524288 UTF-8 bytes. WordPress safe HTML; shortcodes and HTML comments removed."
+          },
+          "short_description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "regular_price": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Nonnegative decimal string at store precision, or empty to clear."
+          },
+          "sale_price": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Cannot exceed regular price; empty clears it."
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "description": "Required with either price. Must match the store currency."
+          },
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 100
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 100
+          },
+          "image_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 10
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "publish"
+            ],
+            "default": "draft"
+          },
+          "type": {
+            "const": "simple"
+          },
+          "manage_stock": {
+            "type": "boolean"
+          },
+          "stock_quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "stock_status": {
+            "enum": [
+              "instock",
+              "outofstock",
+              "onbackorder"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 524288,
+            "description": "At most 524288 UTF-8 bytes. WordPress safe HTML; shortcodes and HTML comments removed."
+          },
+          "short_description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "regular_price": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Nonnegative decimal string at store precision, or empty to clear."
+          },
+          "sale_price": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Cannot exceed regular price; empty clears it."
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "description": "Required with either price. Must match the store currency."
+          },
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 100
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 100
+          },
+          "image_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 10
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "publish"
+            ],
+            "default": "draft"
+          },
+          "type": {
+            "const": "simple"
+          },
+          "manage_stock": {
+            "type": "boolean"
+          },
+          "stock_quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "stock_status": {
+            "enum": [
+              "instock",
+              "outofstock",
+              "onbackorder"
+            ]
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "permalink": {
+            "type": [
+              "string",
+              "boolean"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "short_description": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "regular_price": {
+            "type": "string"
+          },
+          "sale_price": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "image_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "manage_stock": {
+            "type": "boolean"
+          },
+          "stock_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stock_status": {
+            "enum": [
+              "instock",
+              "outofstock",
+              "onbackorder"
+            ]
+          },
+          "product_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "permalink",
+          "name",
+          "description",
+          "short_description",
+          "sku",
+          "regular_price",
+          "sale_price",
+          "currency",
+          "category_ids",
+          "tag_ids",
+          "image_ids",
+          "product_type"
+        ]
+      },
+      "ProductSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "adapter": {
+            "type": "string"
+          },
+          "product_types": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "mutable_types": {
+            "type": "array",
+            "items": {
+              "const": "simple"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inventory_allowed": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "price_decimals": {
+            "type": "integer"
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Taxonomy"
+            }
+          }
+        },
+        "required": [
+          "adapter",
+          "product_types",
+          "mutable_types",
+          "fields",
+          "inventory_allowed",
+          "currency",
+          "price_decimals",
+          "statuses",
+          "taxonomies"
+        ]
+      },
+      "ContentTypePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentType"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      },
+      "TaxonomyPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Taxonomy"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      },
+      "TermPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      },
+      "ContentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Content"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      },
+      "ProductPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      }
+    }
+  }
+}
